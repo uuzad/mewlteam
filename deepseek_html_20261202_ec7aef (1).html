@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MewlTeam — Roblox House</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg-primary:#0a0a12;
+  --bg-secondary:#12121f;
+  --accent:#7c3aed;
+  --accent-light:#a78bfa;
+  --text-primary:#fff;
+  --text-secondary:#a1a1b5;
+  --card-bg:rgba(255,255,255,0.04);
+  --card-border:rgba(255,255,255,0.08);
+  --success:#22c55e;
+  --danger:#ef4444;
+}
+
+body {
+  font-family:'Inter',sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+.bg-glow { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.bg-glow::before, .bg-glow::after {
+  content:''; position:absolute; border-radius:50%; filter:blur(120px); opacity:.35;
+}
+.bg-glow::before {
+  width:600px; height:600px; background:#7c3aed;
+  top:-200px; left:-150px; animation:float1 12s ease-in-out infinite;
+}
+.bg-glow::after {
+  width:500px; height:500px; background:#ec4899;
+  bottom:-150px; right:-100px; animation:float2 15s ease-in-out infinite;
+}
+@keyframes float1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(80px,60px) scale(1.1)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,-80px) scale(1.15)} }
+
+.grid-overlay {
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse at center, black 30%, transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+
+.container { position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:0 24px; }
+
+/* NAVBAR */
+nav {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:20px 0; gap:16px; flex-wrap:wrap;
+}
+.logo { display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.3rem; }
+.logo-icon {
+  width:40px; height:40px; border-radius:12px;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; box-shadow:0 0 25px rgba(124,58,237,.5);
+}
+.logo span {
+  background:linear-gradient(90deg,#fff,#a78bfa);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.nav-links { display:flex; gap:4px; flex-wrap:wrap; }
+.nav-links a, .nav-links button {
+  color:var(--text-secondary); text-decoration:none; font-size:.9rem; font-weight:500;
+  padding:10px 16px; border-radius:10px; transition:all .3s ease;
+  background:none; border:none; cursor:pointer; font-family:inherit;
+}
+.nav-links a:hover, .nav-links button:hover, .nav-links a.active {
+  color:var(--text-primary); background:rgba(255,255,255,.06);
+}
+.nav-links a.active { color:var(--accent-light); }
+
+.nav-user {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 14px; border-radius:100px;
+  background:rgba(124,58,237,.15); border:1px solid rgba(124,58,237,.3);
+  font-size:.85rem; font-weight:600;
+}
+.nav-user .avatar {
+  width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  display:flex; align-items:center; justify-content:center; font-size:.8rem;
+}
+
+/* PAGES */
+.page { display:none; animation:fadeIn .4s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+
+/* HERO */
+.hero { text-align:center; padding:60px 0 40px; display:flex; flex-direction:column; align-items:center; }
+.badge {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:8px 18px; border-radius:100px;
+  background:rgba(124,58,237,.12); border:1px solid rgba(124,58,237,.3);
+  font-size:.85rem; font-weight:600; color:var(--accent-light); margin-bottom:24px;
+}
+.pulse-dot {
+  width:8px; height:8px; background:#22c55e; border-radius:50%;
+  box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:pulse 2s infinite;
+}
+@keyframes pulse {
+  0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}
+  70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}
+  100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+}
+h1 { font-size:clamp(2rem,6vw,3.5rem); font-weight:900; letter-spacing:-2px; margin-bottom:18px; line-height:1.1; }
+h1 .gradient {
+  background:linear-gradient(135deg,#a78bfa 0%,#ec4899 50%,#f59e0b 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.hero p { color:var(--text-secondary); max-width:560px; line-height:1.6; margin-bottom:32px; font-size:1.05rem; }
+
+/* BUTTONS */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 28px; border-radius:12px; font-size:.95rem; font-weight:600;
+  text-decoration:none; transition:all .3s ease; cursor:pointer; border:none; font-family:inherit;
+}
+.btn-primary {
+  background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff;
+  box-shadow:0 8px 30px rgba(124,58,237,.4);
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(124,58,237,.6); }
+.btn-secondary {
+  background:rgba(255,255,255,.06); color:var(--text-primary);
+  border:1px solid var(--card-border);
+}
+.btn-secondary:hover { background:rgba(255,255,255,.1); transform:translateY(-2px); }
+.btn-danger { background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.3); }
+.btn-danger:hover { background:rgba(239,68,68,.25); }
+.btn-sm { padding:8px 16px; font-size:.85rem; }
+
+/* CARDS / POSTS */
+.post-card {
+  background:var(--card-bg); border:1px solid var(--card-border);
+  border-radius:20px; padding:24px; margin-bottom:20px;
+  backdrop-filter:blur(20px); transition:all .3s ease;
+}
+.post-card:hover { border-color:rgba(124,58,237,.3); }
+.post-header {
+  display:flex; align-items:center; gap:12px; margin-bottom:14px;
+}
+.post-header .avatar {
+  width:38px; height:38px; border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem;
+}
+.post-author { font-weight:600; font-size:.9rem; }
+.post-date { font-size:.75rem; color:var(--text-secondary); }
+.post-title { font-size:1.3rem; font-weight:800; margin-bottom:8px; letter-spacing:-.5px; }
+.post-body { color:#d4d4e0; line-height:1.6; font-size:.95rem; margin-bottom:12px; white-space:pre-wrap; }
+.post-media {
+  width:100%; border-radius:12px; margin-bottom:12px; max-height:500px; object-fit:cover;
+}
+.post-actions { display:flex; gap:12px; align-items:center; }
+.post-action {
+  display:flex; align-items:center; gap:6px; background:none; border:none;
+  color:var(--text-secondary); cursor:pointer; font-family:inherit; font-size:.85rem;
+  padding:6px 10px; border-radius:8px; transition:all .2s;
+}
+.post-action:hover { background:rgba(255,255,255,.06); color:var(--text-primary); }
+.post-action.liked { color:#ec4899; }
+.post-action .badge-count {
+  background:rgba(124,58,237,.3); padding:1px 6px; border-radius:100px; font-size:.7rem;
+}
+
+/* COMMENTS */
+.comments-section {
+  margin-top:14px; padding-top:14px; border-top:1px solid var(--card-border);
+  display:none;
+}
+.comments-section.open { display:block; }
+.comment {
+  display:flex; gap:10px; margin-bottom:12px; font-size:.88rem;
+}
+.comment .avatar {
+  width:30px; height:30px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:800;
+}
+.comment-body { flex:1; }
+.comment-author { font-weight:600; font-size:.8rem; margin-bottom:2px; }
+.comment-author .owner-tag {
+  font-size:.65rem; background:rgba(124,58,237,.3); color:var(--accent-light);
+  padding:1px 6px; border-radius:100px; margin-left:6px;
+}
+.comment-text { color:#d4d4e0; }
+.comment-date { font-size:.7rem; color:var(--text-secondary); margin-top:2px; }
+.comment-form { display:flex; gap:8px; margin-top:10px; }
+.comment-input, .comment-form textarea {
+  flex:1; background:rgba(0,0,0,.3); border:1px solid var(--card-border);
+  color:#fff; padding:10px 14px; border-radius:10px; font-family:inherit;
+  font-size:.85rem; resize:none;
+}
+.comment-input:focus, .comment-form textarea:focus {
+  outline:none; border-color:rgba(124,58,237,.5);
+}
+
+/* FORMS */
+.form-group { margin-bottom:18px; }
+.form-group label {
+  display:block; font-size:.85rem; font-weight:600; margin-bottom:8px;
+  color:var(--text-secondary);
+}
+.form-group input, .form-group textarea, .form-group select {
+  width:100%; background:rgba(0,0,0,.3); border:1px solid var(--card-border);
+  color:#fff; padding:12px 16px; border-radius:10px; font-family:inherit;
+  font-size:.95rem; transition:border-color .3s;
+}
+.form-group input:focus, .form-group textarea:focus {
+  outline:none; border-color:rgba(124,58,237,.5);
+}
+.form-group textarea { resize:vertical; min-height:100px; }
+.form-hint { font-size:.75rem; color:var(--text-secondary); margin-top:6px; }
+
+/* MODAL */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.8); backdrop-filter:blur(8px);
+  z-index:100; display:none; align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--bg-secondary); border:1px solid var(--card-border);
+  border-radius:24px; padding:32px; max-width:480px; width:100%;
+  max-height:90vh; overflow-y:auto; animation:modalIn .3s ease;
+}
+@keyframes modalIn { from{opacity:0; transform:scale(.95)} to{opacity:1; transform:scale(1)} }
+.modal h2 { font-size:1.5rem; font-weight:800; margin-bottom:6px; letter-spacing:-.5px; }
+.modal .subtitle { color:var(--text-secondary); font-size:.9rem; margin-bottom:24px; }
+.modal-close {
+  position:absolute; top:16px; right:16px; background:none; border:none;
+  color:var(--text-secondary); font-size:1.5rem; cursor:pointer; width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center; border-radius:8px;
+}
+.modal-close:hover { background:rgba(255,255,255,.06); color:#fff; }
+.modal-relative { position:relative; }
+
+.google-btn {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; padding:12px; border-radius:10px;
+  background:#fff; color:#333; font-weight:600; font-size:.95rem;
+  border:none; cursor:pointer; font-family:inherit; transition:all .2s;
+}
+.google-btn:hover { background:#f1f1f1; transform:translateY(-1px); }
+.divider {
+  display:flex; align-items:center; gap:12px; margin:18px 0;
+  color:var(--text-secondary); font-size:.8rem;
+}
+.divider::before, .divider::after {
+  content:''; flex:1; height:1px; background:var(--card-border);
+}
+
+/* ADMIN PANEL */
+.admin-tabs { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.admin-tab {
+  padding:10px 18px; border-radius:10px; background:rgba(255,255,255,.04);
+  border:1px solid var(--card-border); color:var(--text-secondary);
+  cursor:pointer; font-family:inherit; font-size:.9rem; font-weight:600;
+  transition:all .2s;
+}
+.admin-tab.active {
+  background:rgba(124,58,237,.2); color:var(--accent-light);
+  border-color:rgba(124,58,237,.4);
+}
+.admin-section { display:none; }
+.admin-section.active { display:block; }
+
+/* APPLICATIONS */
+.application-card {
+  background:var(--card-bg); border:1px solid var(--card-border);
+  border-radius:16px; padding:20px; margin-bottom:16px;
+}
+.application-card .app-header {
+  display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:12px;
+}
+.application-card .app-name { font-weight:700; font-size:1.1rem; }
+.application-card .app-status {
+  font-size:.75rem; padding:4px 12px; border-radius:100px; font-weight:600;
+}
+.status-pending { background:rgba(245,158,11,.15); color:#fbbf24; }
+.status-approved { background:rgba(34,197,94,.15); color:#4ade80; }
+.status-rejected { background:rgba(239,68,68,.15); color:#f87171; }
+.app-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+.app-field { font-size:.85rem; }
+.app-field .label { color:var(--text-secondary); font-size:.75rem; }
+.app-field .value { font-weight:600; }
+.app-skin {
+  width:120px; height:120px; border-radius:12px; object-fit:cover;
+  border:1px solid var(--card-border); margin-top:8px;
+}
+.app-actions { display:flex; gap:8px; margin-top:12px; }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align:center; padding:60px 20px; color:var(--text-secondary);
+}
+.empty-state .icon { font-size:3rem; margin-bottom:16px; opacity:.5; }
+
+/* SECTION TITLE */
+.section-title {
+  font-size:clamp(1.5rem,4vw,2rem); font-weight:800;
+  letter-spacing:-1px; margin-bottom:8px;
+}
+.section-subtitle { color:var(--text-secondary); margin-bottom:24px; font-size:.95rem; }
+.page-header { display:flex; justify-content:space-between; align-items:start; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+  background:var(--bg-secondary); border:1px solid var(--card-border);
+  padding:14px 24px; border-radius:12px; z-index:200; font-size:.9rem;
+  font-weight:600; box-shadow:0 10px 40px rgba(0,0,0,.5);
+  transition:transform .3s ease; max-width:90vw;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.success { border-color:rgba(34,197,94,.4); }
+.toast.error { border-color:rgba(239,68,68,.4); }
+
+/* FOOTER */
+footer {
+  border-top:1px solid var(--card-border); padding:32px 0; text-align:center;
+  color:var(--text-secondary); font-size:.85rem; margin-top:60px;
+}
+footer a { color:var(--accent-light); text-decoration:none; }
+.footer-links { display:flex; gap:20px; justify-content:center; margin-bottom:12px; flex-wrap:wrap; }
+
+@media (max-width:640px) {
+  .nav-links { order:3; width:100%; }
+  .hero { padding:40px 0 20px; }
+  .modal { padding:24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="grid-overlay"></div>
+
+<div class="container">
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">🐾</div>
+      <span>MewlTeam</span>
+    </div>
+    <div class="nav-links">
+      <a href="#" data-page="home" class="nav-link active">Главная</a>
+      <a href="#" data-page="collabs" class="nav-link">Коллабы</a>
+      <a href="#" data-page="apply" class="nav-link">Заявка</a>
+      <a href="#" data-page="admin" class="nav-link" id="adminNavLink" style="display:none">Админка</a>
+    </div>
+    <div id="navUserArea"></div>
+  </nav>
+
+  <!-- ============ HOME PAGE ============ -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="badge">
+        <span class="pulse-dot"></span>
+        Сейчас онлайн: 36 участников
+      </div>
+      <h1>Добро пожаловать в<br><span class="gradient">MewlTeam</span></h1>
+      <p>Дружное Roblox-сообщество. Общаемся, играем, устраиваем коллабы и просто классно проводим время.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center">
+        <a href="https://t.me/mewlteam_tgk" target="_blank" class="btn btn-primary">📢 Наш канал</a>
+        <button class="btn btn-secondary" onclick="showPage('apply')">🚀 Подать заявку</button>
+      </div>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h2 class="section-title">Посты</h2>
+        <p class="section-subtitle">Новости и апдейты хауса</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="createPostBtn" style="display:none" onclick="openCreatePost()">+ Новый пост</button>
+    </div>
+    <div id="postsList"></div>
+  </div>
+
+  <!-- ============ COLLABS PAGE ============ -->
+  <div class="page" id="page-collabs">
+    <div class="page-header" style="margin-top:20px">
+      <div>
+        <h2 class="section-title">Коллабы</h2>
+        <p class="section-subtitle">Совместные проекты и видео</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="createCollabBtn" style="display:none" onclick="openCreatePost('collab')">+ Новый коллаб</button>
+    </div>
+    <div id="collabsList"></div>
+  </div>
+
+  <!-- ============ APPLY PAGE ============ -->
+  <div class="page" id="page-apply">
+    <div style="max-width:600px; margin:20px auto">
+      <h2 class="section-title">Заявка на вступление</h2>
+      <p class="section-subtitle">Заполни анкету — мы рассмотрим её в ближайшее время</p>
+      <div class="post-card">
+        <form id="applyForm">
+          <div class="form-group">
+            <label>1. Имя / псевдоним *</label>
+            <input type="text" name="name" required>
+          </div>
+          <div class="form-group">
+            <label>2. Возраст *</label>
+            <input type="number" name="age" min="5" max="100" required>
+          </div>
+          <div class="form-group">
+            <label>3. Страна / часовой пояс *</label>
+            <input type="text" name="country" placeholder="Россия, UTC+3" required>
+          </div>
+          <div class="form-group">
+            <label>4. Актив .../10 *</label>
+            <input type="number" name="activity" min="1" max="10" required>
+          </div>
+          <div class="form-group">
+            <label>5. Ник в Roblox *</label>
+            <input type="text" name="nick" required>
+          </div>
+          <div class="form-group">
+            <label>6. Скин (описание)</label>
+            <input type="text" name="skinDesc" placeholder="Опиши свой скин">
+          </div>
+          <div class="form-group">
+            <label>Фото скина (опционально)</label>
+            <input type="file" name="skinPhoto" accept="image/*">
+            <div class="form-hint">Прикрепи скриншот своего скина</div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Отправить заявку</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN PAGE ============ -->
+  <div class="page" id="page-admin">
+    <div style="margin-top:20px">
+      <h2 class="section-title">👑 Панель владельца</h2>
+      <p class="section-subtitle">Управление хаусом MewlTeam</p>
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="apps">Заявки</button>
+        <button class="admin-tab" data-tab="posts">Посты</button>
+        <button class="admin-tab" data-tab="stats">Статистика</button>
+      </div>
+      <div class="admin-section active" id="admin-apps"></div>
+      <div class="admin-section" id="admin-posts"></div>
+      <div class="admin-section" id="admin-stats"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a href="https://t.me/mewlteam_tgk" target="_blank">Telegram канал</a>
+      <a href="#" onclick="showPage('apply'); return false">Заявка</a>
+      <a href="#" onclick="showPage('collabs'); return false">Коллабы</a>
+    </div>
+    <p>© 2025 MewlTeam. Сделано с ❤️ для Roblox.</p>
+  </footer>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal modal-relative">
+    <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+    <h2>Вход</h2>
+    <p class="subtitle">Войди в аккаунт, чтобы писать посты и комментировать</p>
+    <button class="google-btn" onclick="handleGoogleLogin()">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.1-11.3-7.6l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.2 5.2C41 35.9 44 30.5 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
+      Войти через Google
+    </button>
+    <div class="divider">или через логин</div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" name="username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Войти</button>
+    </form>
+    <p class="form-hint" style="text-align:center; margin-top:16px">
+      Нет аккаунта? Войди через Google — аккаунт создастся автоматически.
+    </p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="postModal">
+  <div class="modal modal-relative">
+    <button class="modal-close" onclick="closeModal('postModal')">×</button>
+    <h2 id="postModalTitle">Новый пост</h2>
+    <p class="subtitle">Поделись чем-то с хаусом</p>
+    <form id="postForm">
+      <input type="hidden" name="type" id="postType" value="post">
+      <div class="form-group">
+        <label>Заголовок *</label>
+        <input type="text" name="title" required>
+      </div>
+      <div class="form-group">
+        <label>Текст *</label>
+        <textarea name="body" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Фото / видео (URL или файл)</label>
+        <input type="text" name="mediaUrl" placeholder="https://...">
+        <input type="file" name="mediaFile" accept="image/*,video/*" style="margin-top:8px">
+        <div class="form-hint">Если видео — вставь прямую ссылку (mp4) или YouTube</div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Опубликовать</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   КОНФИГ
+   ============================================================ */
+const OWNER_CREDS = { username: 'owner', password: 'MewlOwner2025!', displayName: 'Owner' };
+
+/* ============================================================
+   STORAGE HELPERS
+   ============================================================ */
+const DB = {
+  get(key, def) {
+    try { return JSON.parse(localStorage.getItem('mewl_' + key)) ?? def; }
+    catch { return def; }
+  },
+  set(key, val) { localStorage.setItem('mewl_' + key, JSON.stringify(val)); }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentUser = DB.get('currentUser', null);
+let posts = DB.get('posts', []);
+let collabs = DB.get('collabs', []);
+let applications = DB.get('applications', []);
+let users = DB.get('users', {});
+
+function saveAll() {
+  DB.set('currentUser', currentUser);
+  DB.set('posts', posts);
+  DB.set('collabs', collabs);
+  DB.set('applications', applications);
+  DB.set('users', users);
+}
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function timeAgo(ts) {
+  const d = Math.floor((Date.now() - ts) / 1000);
+  if (d < 60) return 'только что';
+  if (d < 3600) return Math.floor(d/60) + ' мин назад';
+  if (d < 86400) return Math.floor(d/3600) + ' ч назад';
+  if (d < 604800) return Math.floor(d/86400) + ' дн назад';
+  return new Date(ts).toLocaleDateString('ru-RU');
+}
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 3000);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function isOwner() {
+  return currentUser && currentUser.username === OWNER_CREDS.username;
+}
+
+function renderUserArea() {
+  const area = document.getElementById('navUserArea');
+  const adminLink = document.getElementById('adminNavLink');
+  const createPostBtn = document.getElementById('createPostBtn');
+  const createCollabBtn = document.getElementById('createCollabBtn');
+
+  if (currentUser) {
+    area.innerHTML = `
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <div class="nav-user">
+          <div class="avatar">${escapeHtml(currentUser.displayName.charAt(0).toUpperCase())}</div>
+          <span>${escapeHtml(currentUser.displayName)}</span>
+          ${isOwner() ? '<span style="font-size:.65rem; color:#fbbf24">👑</span>' : ''}
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">Выйти</button>
+      </div>`;
+    if (isOwner()) {
+      adminLink.style.display = '';
+      createPostBtn.style.display = '';
+      createCollabBtn.style.display = '';
+    } else {
+      adminLink.style.display = 'none';
+      createPostBtn.style.display = 'none';
+      createCollabBtn.style.display = 'none';
+    }
+  } else {
+    area.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openModal('loginModal')">Войти</button>`;
+    adminLink.style.display = 'none';
+    createPostBtn.style.display = 'none';
+    createCollabBtn.style.display = 'none';
+  }
+}
+
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const u = fd.get('username').trim().toLowerCase();
+  const p = fd.get('password');
+
+  if (u === OWNER_CREDS.username && p === OWNER_CREDS.password) {
+    currentUser = { username: OWNER_CREDS.username, displayName: OWNER_CREDS.displayName, isOwner: true };
+    saveAll();
+    renderUserArea();
+    closeModal('loginModal');
+    toast('Добро пожаловать, Owner! 👑');
+    e.target.reset();
+    return;
+  }
+
+  const stored = users[u];
+  if (!stored || stored.password !== p) {
+    toast('Неверный логин или пароль', 'error');
+    return;
+  }
+  currentUser = { username: u, displayName: stored.displayName, isOwner: false };
+  saveAll();
+  renderUserArea();
+  closeModal('loginModal');
+  toast('С возвращением, ' + stored.displayName + '!');
+  e.target.reset();
+});
+
+function handleGoogleLogin() {
+  // Демо-имитация Google входа (реальный OAuth требует backend)
+  const name = prompt('Демо Google-вход.\n\nВведи своё имя (это будет отображаемое имя):');
+  if (!name || !name.trim()) return;
+  const displayName = name.trim();
+  const username = 'google_' + displayName.toLowerCase().replace(/\s+/g, '_');
+
+  if (!users[username]) {
+    users[username] = { displayName, password: null, isGoogle: true, createdAt: Date.now() };
+  }
+  currentUser = { username, displayName: users[username].displayName, isOwner: false };
+  saveAll();
+  renderUserArea();
+  closeModal('loginModal');
+  toast('Вход через Google выполнен!');
+}
+
+function logout() {
+  currentUser = null;
+  saveAll();
+  renderUserArea();
+  showPage('home');
+  toast('Вы вышли');
+}
+
+/* ============================================================
+   POSTS
+   ============================================================ */
+function renderPosts() {
+  renderPostList('postsList', posts, 'Постов пока нет. Владелец скоро что-нибудь напишет!', 'post');
+  renderPostList('collabsList', collabs, 'Коллабов пока нет. Скоро здесь появятся совместные видео!', 'collab');
+}
+
+function renderPostList(containerId, list, emptyMsg, type) {
+  const el = document.getElementById(containerId);
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📭</div>${emptyMsg}</div>`;
+    return;
+  }
+  const sorted = [...list].sort((a, b) => b.createdAt - a.createdAt);
+  el.innerHTML = sorted.map(p => renderPostCard(p)).join('');
+}
+
+function renderPostCard(p) {
+  const commentsOpen = p._commentsOpen ? 'open' : '';
+  const likes = p.likes || [];
+  const liked = currentUser && likes.includes(currentUser.username);
+  const media = p.media
+    ? (p.mediaType === 'video'
+        ? `<video class="post-media" controls src="${escapeHtml(p.media)}"></video>`
+        : `<img class="post-media" src="${escapeHtml(p.media)}" alt="">`)
+    : '';
+
+  const commentsHtml = (p.comments || []).map(c => `
+    <div class="comment">
+      <div class="avatar">${escapeHtml(c.author.charAt(0).toUpperCase())}</div>
+      <div class="comment-body">
+        <div class="comment-author">
+          ${escapeHtml(c.authorDisplay)}
+          ${c.author === OWNER_CREDS.username ? '<span class="owner-tag">OWNER</span>' : ''}
+        </div>
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+        <div class="comment-date">${timeAgo(c.createdAt)}</div>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--text-secondary); font-size:.85rem; padding:8px 0">Комментариев пока нет. Будь первым!</div>';
+
+  return `
+    <div class="post-card" data-post-id="${p.id}">
+      <div class="post-header">
+        <div class="avatar">${escapeHtml(p.authorDisplay.charAt(0).toUpperCase())}</div>
+        <div>
+          <div class="post-author">
+            ${escapeHtml(p.authorDisplay)}
+            ${p.author === OWNER_CREDS.username ? '<span class="owner-tag">OWNER</span>' : ''}
+          </div>
+          <div class="post-date">${timeAgo(p.createdAt)}</div>
+        </div>
+        ${isOwner() ? `<button class="post-action" style="margin-left:auto" onclick="deletePost('${p.id}','${p._type}')">🗑️</button>` : ''}
+      </div>
+      <h3 class="post-title">${escapeHtml(p.title)}</h3>
+      <div class="post-body">${escapeHtml(p.body)}</div>
+      ${media}
+      <div class="post-actions">
+        <button class="post-action ${liked ? 'liked' : ''}" onclick="toggleLike('${p.id}','${p._type}')">
+          ${liked ? '❤️' : '🤍'} ${likes.length}
+        </button>
+        <button class="post-action" onclick="toggleComments('${p.id}','${p._type}')">
+          💬 ${(p.comments || []).length}
+        </button>
+      </div>
+      <div class="comments-section ${commentsOpen}" id="comments-${p.id}">
+        ${commentsHtml}
+        ${currentUser ? `
+          <div class="comment-form">
+            <input class="comment-input" placeholder="Написать комментарий..." 
+              onkeydown="if(event.key==='Enter')submitComment('${p.id}','${p._type}',this)">
+          </div>
+        ` : `<div style="font-size:.8rem; color:var(--text-secondary); margin-top:8px">
+              <a href="#" onclick="openModal('loginModal'); return false" style="color:var(--accent-light)">Войди</a>, чтобы комментировать
+            </div>`}
+      </div>
+    </div>
+  `;
+}
+
+function findPost(id, type) {
+  const list = type === 'collab' ? collabs : posts;
+  return list.find(p => p.id === id);
+}
+
+function toggleLike(id, type) {
+  if (!currentUser) { openModal('loginModal'); return; }
+  const p = findPost(id, type);
+  if (!p) return;
+  p.likes = p.likes || [];
+  const i = p.likes.indexOf(currentUser.username);
+  if (i === -1) p.likes.push(currentUser.username);
+  else p.likes.splice(i, 1);
+  saveAll();
+  renderPosts();
+}
+
+function toggleComments(id, type) {
+  const p = findPost(id, type);
+  if (!p) return;
+  p._commentsOpen = !p._commentsOpen;
+  saveAll();
+  renderPosts();
+}
+
+function submitComment(id, type, input) {
+  if (!currentUser) { openModal('loginModal'); return; }
+  const text = input.value.trim();
+  if (!text) return;
+  const p = findPost(id, type);
+  if (!p) return;
+  p.comments = p.comments || [];
+  p.comments.push({
+    author: currentUser.username,
+    authorDisplay: currentUser.displayName,
+    text, createdAt: Date.now()
+  });
+  p._commentsOpen = true;
+  saveAll();
+  renderPosts();
+}
+
+function deletePost(id, type) {
+  if (!isOwner()) return;
+  if (!confirm('Удалить пост?')) return;
+  if (type === 'collab') collabs = collabs.filter(p => p.id !== id);
+  else posts = posts.filter(p => p.id !== id);
+  saveAll();
+  renderPosts();
+  renderAdmin();
+  toast('Пост удалён');
+}
+
+function openCreatePost(type = 'post') {
+  if (!isOwner()) return;
+  document.getElementById('postType').value = type;
+  document.getElementById('postModalTitle').textContent = type === 'collab' ? 'Новый коллаб' : 'Новый пост';
+  document.getElementById('postForm').reset();
+  openModal('postModal');
+}
+
+document.getElementById('postForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!currentUser) { toast('Войди, чтобы публиковать', 'error'); return; }
+  const fd = new FormData(e.target);
+  const type = fd.get('type');
+  const title = fd.get('title').trim();
+  const body = fd.get('body').trim();
+  let mediaUrl = fd.get('mediaUrl').trim();
+  const file = fd.get('mediaFile');
+
+  const finish = (media, mediaType) => {
+    const post = {
+      id: 'p_' + Date.now() + Math.random().toString(36).slice(2, 6),
+      _type: type,
+      author: currentUser.username,
+      authorDisplay: currentUser.displayName,
+      title, body, media, mediaType,
+      likes: [], comments: [],
+      createdAt: Date.now()
+    };
+    if (type === 'collab') collabs.push(post);
+    else posts.push(post);
+    saveAll();
+    closeModal('postModal');
+    renderPosts();
+    renderAdmin();
+    toast('Опубликовано! 🎉');
+  };
+
+  if (file && file.size > 0) {
+    if (file.size > 3 * 1024 * 1024) {
+      toast('Файл слишком большой (макс 3MB). Вставь URL.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const mediaType = file.type.startsWith('video') ? 'video' : 'image';
+      finish(reader.result, mediaType);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    let mediaType = 'image';
+    if (mediaUrl && (mediaUrl.endsWith('.mp4') || mediaUrl.includes('youtube') || mediaUrl.includes('youtu.be'))) {
+      mediaType = 'video';
+    }
+    finish(mediaUrl || null, mediaType);
+  }
+});
+
+/* ============================================================
+   APPLICATION
+   ============================================================ */
+document.getElementById('applyForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const file = fd.get('skinPhoto');
+  const data = {
+    id: 'app_' + Date.now(),
+    name: fd.get('name').trim(),
+    age: fd.get('age'),
+    country: fd.get('country').trim(),
+    activity: fd.get('activity'),
+    nick: fd.get('nick').trim(),
+    skinDesc: fd.get('skinDesc').trim(),
+    skinPhoto: null,
+    status: 'pending',
+    createdAt: Date.now()
+  };
+
+  const finish = () => {
+    applications.push(data);
+    saveAll();
+    e.target.reset();
+    toast('Заявка отправлена! Ожидай ответа. ✨');
+    renderAdmin();
+  };
+
+  if (file && file.size > 0) {
+    if (file.size > 2 * 1024 * 1024) {
+      toast('Фото слишком большое (макс 2MB)', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => { data.skinPhoto = reader.result; finish(); };
+    reader.readAsDataURL(file);
+  } else {
+    finish();
+  }
+});
+
+/* ============================================================
+   ADMIN PANEL
+   ============================================================ */
+function renderAdmin() {
+  if (!isOwner()) return;
+
+  // Applications
+  const appsEl = document.getElementById('admin-apps');
+  if (!applications.length) {
+    appsEl.innerHTML = `<div class="empty-state"><div class="icon">📋</div>Заявок пока нет</div>`;
+  } else {
+    const sorted = [...applications].sort((a, b) => b.createdAt - a.createdAt);
+    appsEl.innerHTML = sorted.map(a => `
+      <div class="application-card">
+        <div class="app-header">
+          <div>
+            <div class="app-name">${escapeHtml(a.name)}</div>
+            <div style="font-size:.75rem; color:var(--text-secondary); margin-top:2px">
+              ${timeAgo(a.createdAt)}
+            </div>
+          </div>
+          <div class="app-status status-${a.status}">
+            ${a.status === 'pending' ? '⏳ На рассмотрении' : a.status === 'approved' ? '✅ Принята' : '❌ Отклонена'}
+          </div>
+        </div>
+        <div class="app-fields">
+          <div class="app-field"><div class="label">Возраст</div><div class="value">${escapeHtml(a.age)}</div></div>
+          <div class="app-field"><div class="label">Страна / TZ</div><div class="value">${escapeHtml(a.country)}</div></div>
+          <div class="app-field"><div class="label">Актив</div><div class="value">${escapeHtml(a.activity)}/10</div></div>
+          <div class="app-field"><div class="label">Ник</div><div class="value">${escapeHtml(a.nick)}</div></div>
+        </div>
+        ${a.skinDesc ? `<div class="app-field"><div class="label">Скин</div><div class="value">${escapeHtml(a.skinDesc)}</div></div>` : ''}
+        ${a.skinPhoto ? `<img src="${a.skinPhoto}" class="app-skin" alt="skin">` : ''}
+        <div class="app-actions">
+          ${a.status === 'pending' ? `
+            <button class="btn btn-primary btn-sm" onclick="updateApp('${a.id}','approved')">✅ Принять</button>
+            <button class="btn btn-danger btn-sm" onclick="updateApp('${a.id}','rejected')">❌ Отклонить</button>
+          ` : `
+            <button class="btn btn-secondary btn-sm" onclick="updateApp('${a.id}','pending')">↩️ Вернуть</button>
+          `}
+          <button class="btn btn-danger btn-sm" onclick="deleteApp('${a.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Posts
+  const postsEl = document.getElementById('admin-posts');
+  const allItems = [
+    ...posts.map(p => ({ ...p, _list: 'post' })),
+    ...collabs.map(p => ({ ...p, _list: 'collab' }))
+  ].sort((a, b) => b.createdAt - a.createdAt);
+  if (!allItems.length) {
+    postsEl.innerHTML = `<div class="empty-state"><div class="icon">📝</div>Постов нет</div>`;
+  } else {
+    postsEl.innerHTML = allItems.map(p => `
+      <div class="application-card">
+        <div style="display:flex; justify-content:space-between; gap:12px; align-items:start">
+          <div>
+            <div style="font-size:.75rem; color:var(--accent-light); font-weight:600">
+              ${p._list === 'collab' ? '🎬 КОЛЛАБ' : '📝 ПОСТ'}
+            </div>
+            <div class="app-name">${escapeHtml(p.title)}</div>
+            <div style="font-size:.75rem; color:var(--text-secondary); margin-top:4px">
+              ${timeAgo(p.createdAt)} · ❤️ ${(p.likes||[]).length} · 💬 ${(p.comments||[]).length}
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}','${p._list}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Stats
+  document.getElementById('admin-stats').innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px">
+      <div class="stat-card" style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; text-align:center">
+        <div style="font-size:2.2rem; font-weight:900; color:var(--accent-light)">${posts.length}</div>
+        <div style="font-size:.8rem; color:var(--text-secondary)">Постов</div>
+      </div>
+      <div class="stat-card" style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; text-align:center">
+        <div style="font-size:2.2rem; font-weight:900; color:var(--accent-light)">${collabs.length}</div>
+        <div style="font-size:.8rem; color:var(--text-secondary)">Коллабов</div>
+      </div>
+      <div class="stat-card" style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; text-align:center">
+        <div style="font-size:2.2rem; font-weight:900; color:var(--accent-light)">${applications.length}</div>
+        <div style="font-size:.8rem; color:var(--text-secondary)">Заявок всего</div>
+      </div>
+      <div class="stat-card" style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; text-align:center">
+        <div style="font-size:2.2rem; font-weight:900; color:#fbbf24">${applications.filter(a => a.status === 'pending').length}</div>
+        <div style="font-size:.8rem; color:var(--text-secondary)">Ожидают</div>
+      </div>
+    </div>
+  `;
+}
+
+function updateApp(id, status) {
+  if (!isOwner()) return;
+  const a = applications.find(x => x.id === id);
+  if (a) { a.status = status; saveAll(); renderAdmin(); toast('Статус обновлён'); }
+}
+function deleteApp(id) {
+  if (!isOwner()) return;
+  if (!confirm('Удалить заявку?')) return;
+  applications = applications.filter(x => x.id !== id);
+  saveAll();
+  renderAdmin();
+  toast('Заявка удалена');
+}
+
+// Admin tabs
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('admin-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============================================================
+   NAV / ROUTING
+   ============================================================ */
+function showPage(name) {
+  if (name === 'admin' && !isOwner()) return;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.page === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'admin') renderAdmin();
+}
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    showPage(link.dataset.page);
+  });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  renderUserArea();
+  renderPosts();
+  renderAdmin();
+}
+init();
+</script>
+</body>
+</html>
